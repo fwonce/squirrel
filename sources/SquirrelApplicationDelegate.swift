@@ -19,6 +19,7 @@ final class SquirrelApplicationDelegate: NSObject, NSApplicationDelegate, SPUSta
   var config: SquirrelConfig?
   var panel: SquirrelPanel?
   var enableNotifications = false
+  var showStatusOnActivate = false
   var showStatusIcon: Bool = true
   var statusItem: NSStatusItem?
   let updateController = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
@@ -173,6 +174,7 @@ final class SquirrelApplicationDelegate: NSObject, NSApplicationDelegate, SPUSta
     }
 
     enableNotifications = config!.getString("show_notifications_when") != "never"
+    showStatusOnActivate = config!.getBool("show_status_on_activate") ?? false
     showStatusIcon = config!.getBool("status_icon/show") ?? true
     refreshStatusItem()
     if let panel = panel, let config = self.config {

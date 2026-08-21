@@ -192,7 +192,23 @@ final class SquirrelInputController: IMKInputController {
     if session != 0 {
       let state = rimeAPI.get_option(session, "ascii_mode")
       let label = rimeAPI.get_state_label_abbreviated(session, "ascii_mode", state, true).asString
-      NSApp.squirrelAppDelegate.updateStatusIcon(asciiMode: state, schemaLabel: label)
+      let delegate = NSApp.squirrelAppDelegate
+      delegate.updateStatusIcon(asciiMode: state, schemaLabel: label)
+      // If enabled via show_status_on_activate, flash the current mode at the
+      // caret on activation, the same way an option-toggle notification does,
+      // so it is visible which mode the input method was activated in.
+      if delegate.enableNotifications && delegate.showStatusOnActivate, let panel = delegate.panel {
+        var inputPos = NSRect()
+        client?.attributes(forCharacterIndex: 0, lineHeightRectangle: &inputPos)
+        if inputPos.width > 0 || inputPos.height > 0 {
+          let longLabel = rimeAPI.get_state_label_abbreviated(session, "ascii_mode", state, false).asString ?? ""
+          panel.position = inputPos
+          panel.inputController = self
+          panel.updateStatus(long: longLabel, short: label ?? "")
+          panel.update(preedit: "", selRange: .empty, caretPos: 0, candidates: [], comments: [], labels: [],
+                       highlighted: 0, page: 0, lastPage: true, update: true)
+        }
+      }
     }
   }
 
